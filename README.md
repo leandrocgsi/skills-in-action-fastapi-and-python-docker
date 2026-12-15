@@ -1,6 +1,7 @@
 # skills-in-action-fastapi-and-python-docker
 ### Base de código da API REST de pessoas e livros em Python 3.14 e FastAPI, com HATEOAS, paginação, autenticação JWT, arquivos no S3, e-mail e Swagger, usada como ponto de partida para dockerizar a aplicação com o Claude Code.
 
+[![02-docker-after CI/CD](https://github.com/leandrocgsi/skills-in-action-fastapi-and-python-docker/actions/workflows/02-docker-after-ci-cd.yml/badge.svg)](https://github.com/leandrocgsi/skills-in-action-fastapi-and-python-docker/actions/workflows/02-docker-after-ci-cd.yml)
 ![Forks](https://img.shields.io/github/forks/leandrocgsi/skills-in-action-fastapi-and-python-docker)
 ![Stars](https://img.shields.io/github/stars/leandrocgsi/skills-in-action-fastapi-and-python-docker)
 [![Donate with PayPal](https://img.shields.io/badge/Donate-PayPal-green.svg)](https://www.paypal.com/donate/?hosted_button_id=ZJ4NQJXEKQ63A)
