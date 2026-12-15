@@ -1,0 +1,59 @@
+name: 02-docker-after CI/CD
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "02-docker-after/**"
+      - ".github/workflows/02-docker-after-ci-cd.yml"
+
+permissions:
+  contents: read
+
+env:
+  # Same name as in docker-compose.yml
+  IMAGE: leandrocgsi/skills-in-action-rest-with-python-erudio
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 02-docker-after
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          working-directory: 02-docker-after
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Lint, format and types
+        run: |
+          uv run ruff check
+          uv run ruff format --check
+          uv run mypy
+
+      # Testcontainers starts MySQL and LocalStack; the 90% coverage gate is in pyproject.toml
+      - name: Unit and integration tests
+        run: uv run pytest --cov
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_ACCESS_TOKEN }}
+
+      - name: Docker Compose Build
+        run: docker compose build
+
+      - name: Push to Docker Hub
+        run: |
+          docker tag "$IMAGE:latest" "$IMAGE:${{ github.run_id }}"
+          docker push "$IMAGE:latest"
+          docker push "$IMAGE:${{ github.run_id }}"

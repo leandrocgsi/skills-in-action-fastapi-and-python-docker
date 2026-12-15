@@ -33,6 +33,17 @@ Swagger UI is at `/swagger-ui/index.html`, OpenAPI at `/v3/api-docs`; the seeded
 
 Against a running API: the Postman collection (see `postman/README.md`) and Schemathesis (command in the header of `schemathesis.toml`).
 
+## Docker
+
+```bash
+docker compose up --build -d --wait api   # API on http://localhost:8000
+docker compose down                       # add -v to also drop the database
+```
+
+`docker-compose.yml` is self-contained: MySQL (host port 3308), LocalStack (host port 4566), a one-shot `migrate` service that runs Alembic, and the `api`. A standalone LocalStack on 4566 has to be stopped first. Uploaded files are lost when the `localstack` container is recreated. Compose reads `.env`, so `JWT_SECRET_KEY`, `EMAIL_USERNAME` and `EMAIL_PASSWORD` set there reach the containers; the database and S3 addresses are fixed in the compose file.
+
+`../.github/workflows/02-docker-after-ci-cd.yml` runs on pushes to `main` that touch this folder: ruff, mypy, `pytest --cov`, then builds the image and pushes it to Docker Hub as `latest` and the run id. It needs the repository secrets `DOCKER_USERNAME` and `DOCKER_ACCESS_TOKEN`.
+
 ## Architecture
 
 Layers under `src/erudio`: `routers` → `services` → `repositories` → `models`, with Pydantic `schemas` at the edge (camelCase on the wire, snake_case in Python). Services own the commits.

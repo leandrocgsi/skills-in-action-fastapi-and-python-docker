@@ -1,0 +1,85 @@
+services:
+  db:
+    image: mysql:9.7
+    restart: always
+    environment:
+      TZ: America/Sao_Paulo
+      MYSQL_ROOT_PASSWORD: admin123
+      MYSQL_USER: docker
+      MYSQL_PASSWORD: admin123
+      MYSQL_DATABASE: rest-with-fastapi-and-python-erudio-2026
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      # TCP on purpose: the temporary server used during initialization does not listen on it
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-padmin123"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - erudio-network
+
+  # Uploaded files are lost when this container is recreated: the community edition
+  # of LocalStack does not persist data
+  localstack:
+    image: localstack/localstack:4.11.1
+    restart: always
+    environment:
+      TZ: America/Sao_Paulo
+      SERVICES: s3
+    ports:
+      - "4566:4566"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:4566/_localstack/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - erudio-network
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: leandrocgsi/skills-in-action-rest-with-python-erudio:latest
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      TZ: America/Sao_Paulo
+      DATABASE_URL: &database_url mysql+asyncmy://docker:admin123@db:3306/rest-with-fastapi-and-python-erudio-2026?charset=utf8mb4
+      JWT_SECRET_KEY: &jwt_secret_key ${JWT_SECRET_KEY:-local-only-secret-change-me-at-least-32-bytes}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - erudio-network
+
+  api:
+    image: leandrocgsi/skills-in-action-rest-with-python-erudio:latest
+    restart: always
+    environment:
+      TZ: America/Sao_Paulo
+      DATABASE_URL: *database_url
+      JWT_SECRET_KEY: *jwt_secret_key
+      AWS_S3_ENDPOINT: http://localstack:4566
+      # Without a username no e-mail is sent
+      EMAIL_USERNAME: ${EMAIL_USERNAME:-}
+      EMAIL_PASSWORD: ${EMAIL_PASSWORD:-}
+    ports:
+      - "8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      localstack:
+        condition: service_healthy
+    networks:
+      - erudio-network
+
+volumes:
+  mysql_data:
+
+networks:
+  erudio-network:
+    name: erudio-network
+    driver: bridge
