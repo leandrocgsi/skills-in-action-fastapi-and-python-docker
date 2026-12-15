@@ -65,7 +65,7 @@ Ao final da gravação a aplicação deve estar dockerizada, na pasta `02-docker
 ### Pré-requisitos
 
 * Python 3.14 e [uv](https://docs.astral.sh/uv/)
-* MySQL 9.7 rodando em `localhost:3306` com usuário `root` e senha `admin123` (ajuste no `.env` se for diferente)
+* MySQL instalado na máquina (8.0 ou superior) rodando em `localhost:3306` com usuário `root` e senha `admin123` (ajuste no `.env` se for diferente)
 * Um S3 compatível em `http://localhost:4566` (LocalStack). A API cria o bucket na inicialização, então ele precisa estar no ar antes dela. Para usar a AWS real, deixe `AWS_S3_ENDPOINT` em branco no `.env`
 * Docker em execução, necessário apenas para os testes de integração com Testcontainers
 
@@ -78,7 +78,7 @@ Cada pasta é um projeto Python completo. Entre em uma delas (`cd 02-docker-afte
 
 ### Passo a passo
 
-1. Crie o banco de dados (os hífens exigem crase): ``CREATE DATABASE `rest-with-fastapi-and-python-erudio-2026`;``
+1. Crie o banco de dados (os hífens exigem crase): ``CREATE DATABASE `rest-with-fastapi-and-python-erudio-2026` CHARACTER SET utf8mb4;``
 2. Copie o arquivo de configuração: `cp .env.example .env`
 3. Instale as dependências: `uv sync`
 4. Crie e popule as tabelas: `uv run alembic upgrade head`
